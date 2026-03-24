@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Signal — Dear Future Self</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --parchment: #faf6f0;
+    --blush: #e8c4b8;
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --deep-blue: #0d1b2a;
+    --slate: #2c3e50;
+    --mist: #8fa3b1;
+    --rose: #d4998a;
+    --cream: #f5ede0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep-blue);
+    color: var(--parchment);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STAR FIELD ── */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 4s) ease-in-out infinite var(--delay, 0s);
+    opacity: var(--o, 0.4);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--o, 0.4); transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(0.5); }
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    position: relative;
+  }
+
+  .logo-word {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .logo-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--blush);
+    letter-spacing: 0.15em;
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  .gold-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1rem auto;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1rem 2rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(201,169,110,0.3);
+    color: var(--mist);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    border-radius: 0;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,169,110,0.08);
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: var(--parchment);
+    text-align: center;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* ── TODAY / DASHBOARD ── */
+  .today-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(201,169,110,0.15);
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .today-grid { grid-template-columns: 1fr; }
+  }
+
+  .today-tile {
+    background: rgba(13,27,42,0.8);
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .today-tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .today-tile:hover::before { opacity: 1; }
+
+  .tile-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .tile-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .tile-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--parchment);
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .tile-sub {
+    font-size: 0.8rem;
+    color: var(--mist);
+    margin-top: 0.5rem;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ── CARD DRAW ── */
+  .card-stage {
+    perspective: 1200px;
+    margin: 2rem auto;
+    width: 280px;
+    height: 380px;
+  }
+
+  .card-flip {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-flip.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .card-back {
+    background: linear-gradient(160deg, #0d1b2a 0%, #1a2a3a 40%, #0a1520 100%);
+    border: 1px solid rgba(201,169,110,0.4);
+    cursor: pointer;
+  }
+
+  .card-back-pattern {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(201,169,110,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .card-back-symbol {
+    font-size: 3rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  .card-back-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  .card-front {
+    transform: rotateY(180deg);
+    background: var(--deep-blue);
+    border: 1px solid rgba(201,169,110,0.3);
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .card-front-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #1a2535, #0d1b2a, #1a1520);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    opacity: 0.3;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(10,15,25,0.97) 60%, transparent);
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    color: var(--blush);
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-subtitle-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--gold-light);
+    opacity: 0.9;
+  }
+
+  .card-number {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    opacity: 0.5;
+    z-index: 3;
+  }
+
+  .draw-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 0.9rem 2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .draw-btn:hover {
+    background: rgba(201,169,110,0.1);
+    color: var(--gold-light);
+  }
+
+  .card-reading {
+    margin-top: 2.5rem;
+    padding: 2rem;
+    background: rgba(255,255,255,0.03);
+    border-left: 1px solid rgba(201,169,110,0.3);
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .card-reading.visible { display: block; }
+
+  .reading-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .reading-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--cream);
+    font-weight: 300;
+  }
+
+  .journal-nudge {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    border: 1px dashed rgba(201,169,110,0.25);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--blush);
+    line-height: 1.7;
+  }
+
+  /* ── LESSONS (3,6,9) ── */
+  .pillar {
+    margin-bottom: 2.5rem;
+  }
+
+  .pillar-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+  }
+
+  .pillar-number {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    opacity: 0.4;
+    line-height: 1;
+    min-width: 2.5rem;
+  }
+
+  .pillar-info { flex: 1; }
+
+  .pillar-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .pillar-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--mist);
+  }
+
+  .lesson-list {
+    display: grid;
+    gap: 1px;
+    background: rgba(201,169,110,0.1);
+  }
+
+  .lesson-item {
+    background: rgba(13,27,42,0.9);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .lesson-item:hover { background: rgba(201,169,110,0.06); }
+
+  .lesson-thumb {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.2), rgba(212,153,138,0.15));
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .lesson-meta { flex: 1; }
+
+  .lesson-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    margin-bottom: 0.2rem;
+  }
+
+  .lesson-detail {
+    font-size: 0.75rem;
+    color: var(--mist);
+    letter-spacing: 0.1em;
+  }
+
+  .lesson-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(201,169,110,0.2);
+    border: 1px solid rgba(201,169,110,0.4);
+    flex-shrink: 0;
+  }
+
+  .lesson-status.done { background: var(--gold); }
+
+  /* ── MEDITATIONS ── */
+  .meditation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .meditation-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 1.8rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .meditation-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .meditation-card:hover { border-color: rgba(201,169,110,0.4); }
+  .meditation-card:hover::after { transform: scaleX(1); }
+
+  .med-duration {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .med-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--parchment);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .med-desc {
+    font-size: 0.82rem;
+    color: var(--mist);
+    line-height: 1.6;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .play-btn {
+    margin-top: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+  }
+
+  .play-circle {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+  }
+
+  /* ── JOURNAL ── */
+  .prompt-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(201,169,110,0.2);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .prompt-date {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .prompt-q {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .journal-area {
+    width: 100%;
+    min-height: 180px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 0;
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    padding: 1.2rem;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .journal-area:focus { border-color: rgba(201,169,110,0.4); }
+  .journal-area::placeholder { color: rgba(143,163,177,0.4); font-style: italic; }
+
+  .save-btn {
+    margin-top: 1rem;
+    background: transparent;
+    border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block;
+    margin-left: auto;
+  }
+
+  .save-btn:hover { background: rgba(201,169,110,0.1); }
+
+  .saved-entries {
+    margin-top: 3rem;
+  }
+
+  .entry-item {
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+  }
+
+  .entry-date-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .entry-preview {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--cream);
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,15,25,0.92);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--deep-blue);
+    border: 1px solid rgba(201,169,110,0.3);
+    max-width: 580px;
+    width: 100%;
+    padding: 2.5rem;
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--mist);
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .modal-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    color: var(--parchment);
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+
+  .modal-italic {
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--blush);
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .modal-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+
+  .video-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: rgba(255,255,255,0.04);
+    border: 1px dashed rgba(201,169,110,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    color: var(--mist);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  .video-placeholder .play-big { font-size: 2.5rem; color: var(--gold); opacity: 0.5; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    height: 2px;
+    background: rgba(201,169,110,0.1);
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--blush));
+    transition: width 0.8s ease;
+  }
+
+  .progress-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── PULSE ANIMATION ── */
+  @keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,169,110,0.2); }
+    50% { box-shadow: 0 0 20px 4px rgba(201,169,110,0.1); }
+  }
+
+  .card-back { animation: pulse-gold 3s ease-in-out infinite; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--deep-blue); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,169,110,0.3); }
+
+  /* ── PASSWORD GATE ── */
+  #gate {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: var(--deep-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  #gate.hidden { display: none; }
+
+  .gate-inner {
+    text-align: center;
+    max-width: 360px;
+    width: 100%;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .gate-symbol {
+    font-size: 2.5rem;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .gate-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .gate-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--blush);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .gate-input {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.3);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    padding: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-bottom: 1rem;
+  }
+
+  .gate-input:focus { border-color: var(--gold); }
+  .gate-input::placeholder { color: rgba(143,163,177,0.4); letter-spacing: 0.15em; font-style: italic; }
+
+  .gate-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .gate-btn:hover { background: rgba(201,169,110,0.1); }
+
+  .gate-error {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--rose);
+    margin-top: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .gate-error.visible { opacity: 1; }
+
+  .gate-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .gate-inner { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<!-- Password Gate -->
+<div id="gate">
+  <div class="gate-stars" id="gateStars"></div>
+  <div class="gate-inner">
+    <span class="gate-symbol">✦</span>
+    <div class="gate-title">Future Signal</div>
+    <div class="gate-sub">Enter your access word to begin<br>your journey with Dear Future Self</div>
+    <input
+      class="gate-input"
+      id="gateInput"
+      type="password"
+      placeholder="enter your word"
+      onkeydown="if(event.key==='Enter') checkPassword()"
+      autocomplete="off"
+    />
+    <button class="gate-btn" onclick="checkPassword()">Enter the Field →</button>
+    <div class="gate-error" id="gateError">That word isn't quite right. Try again.</div>
+  </div>
+</div>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <span class="logo-word">Future Signal</span>
+    <div class="gold-line"></div>
+    <span class="logo-tagline">Dear Future Self · A 3,6,9 Journey</span>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <button class="nav-btn active" onclick="showSection('today')">Today</button>
+    <button class="nav-btn" onclick="showSection('card')">Card Draw</button>
+    <button class="nav-btn" onclick="showSection('lessons')">Lessons</button>
+    <button class="nav-btn" onclick="showSection('meditations')">Meditate</button>
+    <button class="nav-btn" onclick="showSection('journal')">Journal</button>
+  </nav>
+
+  <!-- TODAY -->
+  <section id="today" class="section active">
+    <p class="section-title">Welcome Back</p>
+    <p class="section-subtitle">What is alive in you today?</p>
+
+    <div class="today-grid">
+      <div class="today-tile" onclick="showSection('card')">
+        <span class="tile-icon">✦</span>
+        <span class="tile-label">Daily Draw</span>
+        <span class="tile-title">Your Signal Awaits</span>
+        <span class="tile-sub">Tap to reveal today's card</span>
+      </div>
+      <div class="today-tile" onclick="showSection('lessons')">
+        <span class="tile-icon">◈</span>
+        <span class="tile-label">Current Lesson</span>
+        <span class="tile-title">The Identity Lens</span>
+        <span class="tile-sub">Part 2 · Lens 3 of 6</span>
+      </div>
+      <div class="today-tile" onclick="showSection('meditations')">
+        <span class="tile-icon">◯</span>
+        <span class="tile-label">Today's Practice</span>
+        <span class="tile-title">Future Self Embodiment</span>
+        <span class="tile-sub">12 min · Somatic</span>
+      </div>
+      <div class="today-tile" onclick="showSection('journal')">
+        <span class="tile-icon">✧</span>
+        <span class="tile-label">Journal Prompt</span>
+        <span class="tile-title">Where are you almost ready?</span>
+        <span class="tile-sub">Today's reflection</span>
+      </div>
+    </div>
+
+    <div style="padding: 1.5rem 0; border-top: 1px solid rgba(201,169,110,0.1);">
+      <p class="progress-label">Your Journey · Week 3 of 9</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width: 33%"></div>
+      </div>
+      <p style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--mist); line-height:1.7;">
+        "The signal was always there. You are learning to hear it."
+      </p>
+    </div>
+  </section>
+
+  <!-- CARD DRAW -->
+  <section id="card" class="section">
+    <p class="section-title">Daily Signal</p>
+    <p class="section-subtitle">Let the field speak</p>
+
+    <div class="card-stage">
+      <div class="card-flip" id="cardFlip">
+        <div class="card-face card-back" onclick="flipCard()">
+          <div class="card-back-pattern">
+            <span class="card-back-symbol">✦</span>
+            <span class="card-back-text">Future Signal</span>
+          </div>
+        </div>
+        <div class="card-face card-front" id="cardFront">
+          <span class="card-number" id="cardNum"></span>
+          <div class="card-front-bg" id="cardEmoji"></div>
+          <div class="card-content">
+            <div class="card-name" id="cardName">—</div>
+            <div class="card-subtitle-text" id="cardSub">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="draw-btn" id="newCardBtn" onclick="drawNew()" style="display:none">Draw New Signal</button>
+
+    <div class="card-reading" id="cardReading">
+      <p class="reading-label">Your Reading</p>
+      <p class="reading-text" id="readingText"></p>
+      <div class="journal-nudge" id="journalNudge"></div>
+    </div>
+  </section>
+
+  <!-- LESSONS -->
+  <section id="lessons" class="section">
+    <p class="section-title">3 · 6 · 9 Identity Architecture</p>
+    <p class="section-subtitle">Dear Future Self — The Course</p>
+
+    <!-- Part 3 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-number">3</div>
+        <div class="pillar-info">
+          <div class="pillar-name">The Foundations</div>
+          <div class="pillar-desc">Who you are before the world got involved</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="openLesson('The Future Self Principle','Part 1 · Foundation 1','🌅','You are not building a new version of yourself — you are remembering a truer one. In this opening lesson, we explore how your identity has always been moving toward something. The question is not who you need to become. It is who you are willing to let yourself be.','What does my future self already know that I am only beginning to trust?')">
+          <div class="lesson-thumb">🌅</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">The Future Self Principle</div>
+            <div class="lesson-detail">Foundation 1 · 18 min video</div>
+          </div>
+          <div class="lesson-status done"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('Future Signals & Identity Pings','Part 1 · Foundation 2','📡','Every moment of knowing before knowing. Every inexplicable yes or no. These are not accidents — they are communications from the version of you that already exists in the field of your becoming. This lesson teaches you how to decode them.','What signals have I been receiving that I have not yet acted on? What have I been dismissing as coincidence?')">
+          <div class="lesson-thumb">📡</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">Future Signals & Identity Pings</div>
+            <div class="lesson-detail">Foundation 2 · 22 min video</div>
+          </div>
+          <div class="lesson-status done"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('Exponential Psychology','Part 1 · Foundation 3','⚡','Linear thinking tells you change is slow. Exponential psychology shows you that identity shifts can be instantaneous — and that the conditions for those shifts are something you can cultivate deliberately.','Where have I been thinking linearly about something that is actually exponential?')">
+          <div class="lesson-thumb">⚡</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">Exponential Psychology</div>
+            <div class="lesson-detail">Foundation 3 · 20 min video</div>
+          </div>
+          <div class="lesson-status done"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part 6 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-number">6</div>
+        <div class="pillar-info">
+          <div class="pillar-name">The Perceptual Lenses</div>
+          <div class="pillar-desc">Six ways of seeing that change everything</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="openLesson('The Visioning Lens','Part 2 · Lens 1','🔭','Before we can shift what holds us back, we must see clearly where we are going. Vision is not wishful thinking — it is the act of giving your nervous system a true north. This lens trains your capacity to hold the future as real.','If I could not fail, and no one was watching, what would I create next?')">
+          <div class="lesson-thumb">🔭</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">The Visioning Lens</div>
+            <div class="lesson-detail">Lens 1 · 25 min video</div>
+          </div>
+          <div class="lesson-status done"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('When the Old Story Speaks','Part 2 · Lens 2','🌀','Now that you can see what you want, you will feel the pull of everything that has said otherwise. This lens teaches you to meet the old narrative not as an enemy, but as a part of you that has been trying to keep you safe.','What story has been running underneath my ambition? What has it been protecting me from?')">
+          <div class="lesson-thumb">🌀</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">When the Old Story Speaks</div>
+            <div class="lesson-detail">Lens 2 · 28 min video</div>
+          </div>
+          <div class="lesson-status"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('The Identity Lens','Part 2 · Lens 3','💎','You are not your behaviour. You are not your results. You are not your history. This lens goes to the root — to the place where who you believe yourself to be is generating everything else.','What identity am I currently living from, and what identity would produce the life I am moving toward?')">
+          <div class="lesson-thumb">💎</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">The Identity Lens</div>
+            <div class="lesson-detail">Lens 3 · 24 min video · Current</div>
+          </div>
+          <div class="lesson-status"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('The Somatic Lens','Part 2 · Lens 4','🫀','Your body knows before your mind does. This lens brings intelligence back into the body — teaching you to work with sensation, posture, breath, and the physical architecture of your identity as real data.','Where in my body do I feel the truth of who I am becoming? Where do I feel resistance?')">
+          <div class="lesson-thumb">🫀</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">The Somatic Lens</div>
+            <div class="lesson-detail">Lens 4 · 26 min video · Locked</div>
+          </div>
+          <div class="lesson-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part 9 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-number">9</div>
+        <div class="pillar-info">
+          <div class="pillar-name">The Embodiment Practices</div>
+          <div class="pillar-desc">Nine ways to make the new self real</div>
+        </div>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="openLesson('I Am Open','Part 3 · Practice 1','🌸','The first attunement. Opening as a practice, not a state. This is the practice of showing up before you feel ready, before the evidence arrives, before the path is clear. Openness is a posture of identity.','Where have I been waiting for permission to open? What would I do today if I were already open?')">
+          <div class="lesson-thumb">🌸</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">I Am Open — The First Attunement</div>
+            <div class="lesson-detail">Practice 1 · 30 min video · Unlocks Week 5</div>
+          </div>
+          <div class="lesson-status"></div>
+        </div>
+        <div class="lesson-item" onclick="openLesson('I Am Here','Part 3 · Practice 2','🌿','The second attunement. Presence as power. This practice works with your capacity to be fully in your life — not managing it from a distance, not performing it, but inhabiting it completely.','What am I avoiding being present to? What is here, right now, that deserves my full attention?')">
+          <div class="lesson-thumb">🌿</div>
+          <div class="lesson-meta">
+            <div class="lesson-title">I Am Here — The Second Attunement</div>
+            <div class="lesson-detail">Practice 2 · 30 min video · Locked</div>
+          </div>
+          <div class="lesson-status"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDITATIONS -->
+  <section id="meditations" class="section">
+    <p class="section-title">Somatic Practices</p>
+    <p class="section-subtitle">Stillness as intelligence</p>
+
+    <div class="meditation-grid">
+      <div class="meditation-card">
+        <div class="med-duration">12 min · Somatic</div>
+        <div class="med-title">Future Self Embodiment</div>
+        <div class="med-desc">Step fully into the body of who you are becoming. A guided visualisation with somatic anchoring.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+      <div class="meditation-card">
+        <div class="med-duration">8 min · Breath</div>
+        <div class="med-title">The Identity Reset</div>
+        <div class="med-desc">A breath-based clearing for when the old story shows up. Returns you to your true frequency.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+      <div class="meditation-card">
+        <div class="med-duration">20 min · Deep</div>
+        <div class="med-title">Signal & Silence</div>
+        <div class="med-desc">An extended practice for receiving. Open awareness meditation designed around the Future Signal framework.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+      <div class="meditation-card">
+        <div class="med-duration">6 min · Morning</div>
+        <div class="med-title">I Am Open</div>
+        <div class="med-desc">The first attunement as a daily practice. Set the frequency for your day before the world arrives.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+      <div class="meditation-card">
+        <div class="med-duration">15 min · Evening</div>
+        <div class="med-title">Becoming — A Transmission</div>
+        <div class="med-desc">Close the day by integrating what has moved through you. Somatic review and future anchoring.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+      <div class="meditation-card">
+        <div class="med-duration">10 min · Activation</div>
+        <div class="med-title">The Living Field</div>
+        <div class="med-desc">Working with the quantum field of your identity. Frequency becomes form — a cellular-level practice.</div>
+        <div class="play-btn">
+          <div class="play-circle">▶</div>
+          Begin
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal" class="section">
+    <p class="section-title">Your Inner Archive</p>
+    <p class="section-subtitle">Writing toward the self you are becoming</p>
+
+    <div class="prompt-card">
+      <div class="prompt-date" id="todayDate"></div>
+      <div class="prompt-q" id="journalPrompt"></div>
+      <textarea class="journal-area" placeholder="Begin here. Let it be unfinished. Let it be true." id="journalEntry"></textarea>
+      <button class="save-btn" onclick="saveEntry()">Save Entry →</button>
+    </div>
+
+    <div class="saved-entries" id="savedEntries">
+      <p style="font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:1.2rem;">Previous Entries</p>
+      <div class="entry-item">
+        <div class="entry-date-label">16 March 2026</div>
+        <div class="entry-preview">"What I notice is that the resistance and the readiness often feel identical at first..."</div>
+      </div>
+      <div class="entry-item">
+        <div class="entry-date-label">15 March 2026</div>
+        <div class="entry-preview">"She would not wait for evidence. She would move, and let the evidence catch up..."</div>
+      </div>
+      <div class="entry-item">
+        <div class="entry-date-label">14 March 2026</div>
+        <div class="entry-preview">"The signal came in the middle of a call. Not a thought — more like a temperature change..."</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <span class="modal-italic" id="modalSub"></span>
+    <div class="video-placeholder">
+      <div class="play-big">▶</div>
+      <span>Video lesson will play here</span>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="journal-nudge" id="modalPrompt"></div>
+  </div>
+</div>
+
+<script>
+// ── PASSWORD GATE ──
+const PASSWORD = 'futuresignal'; // ← change this to whatever you want
+
+function checkPassword() {
+  const val = document.getElementById('gateInput').value.trim().toLowerCase();
+  if (val === PASSWORD) {
+    const gate = document.getElementById('gate');
+    gate.style.opacity = '0';
+    gate.style.transition = 'opacity 0.8s ease';
+    setTimeout(() => gate.classList.add('hidden'), 800);
+    sessionStorage.setItem('fs_access', '1');
+  } else {
+    const err = document.getElementById('gateError');
+    err.classList.add('visible');
+    document.getElementById('gateInput').value = '';
+    setTimeout(() => err.classList.remove('visible'), 3000);
+  }
+}
+
+// Check if already authenticated this session
+if (sessionStorage.getItem('fs_access') === '1') {
+  document.getElementById('gate').classList.add('hidden');
+}
+
+// ── STARS ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.setProperty('--d', (3 + Math.random() * 5) + 's');
+  s.style.setProperty('--delay', (-Math.random() * 5) + 's');
+  s.style.setProperty('--o', (0.2 + Math.random() * 0.6).toFixed(2));
+  if (Math.random() > 0.7) { s.style.width = '2px'; s.style.height = '2px'; }
+  starsEl.appendChild(s);
+}
+
+// ── NAV ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const labels = { today: 'Today', card: 'Card Draw', lessons: 'Lessons', meditations: 'Meditate', journal: 'Journal' };
+  document.querySelectorAll('.nav-btn').forEach(b => { if (b.textContent === labels[id]) b.classList.add('active'); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CARDS ──
+const cards = [
+  { name: 'Threshold', sub: 'The Point Of No Return', emoji: '🚪', reading: 'You are standing at the edge of something you cannot yet name. This card does not ask you to leap — it asks you to notice that you are already standing here. The threshold has found you.', prompt: 'What are you on the brink of? What would cross this threshold look like if you stopped making it mean something dangerous?' },
+  { name: 'Original', sub: 'Ahead Of The Curve', emoji: '🌅', reading: 'There is something in you that has always been ahead of the conversation you are in. This is not arrogance — it is your signal. You are being asked to trust the originality of your perception.', prompt: 'Where have you been diluting your most original idea to make it more palatable? What would it look like at full strength?' },
+  { name: 'Living Field', sub: 'Frequency Becomes Form', emoji: '✨', reading: 'Everything you are holding in your energy field is in the process of becoming material. This card is a reminder that your frequency is not invisible — it is generative. What you are being is already creating.', prompt: 'What frequency are you currently broadcasting? If your business or life was a perfect reflection of your current state, what would it look like?' },
+  { name: 'Truth', sub: 'Fully Inhabited', emoji: '💎', reading: 'This is not about speaking truth. This is about living it — about the difference between performing your identity and inhabiting it so completely that there is no gap. The invitation is into full occupation of yourself.', prompt: 'Where are you performing rather than inhabiting? What would change if you let yourself be fully in there?' },
+  { name: 'The Niche Is You', sub: 'Pattern Rich. Cosmic Intelligence.', emoji: '🌐', reading: 'You are the pattern. Everything you have lived, thought, created, survived — this is the methodology. The market does not need another framework. It needs the specific intelligence that only you carry.', prompt: 'What do you know, because of exactly who you are and what you have lived, that almost no one else knows in quite this way?' },
+  { name: 'Recognition', sub: 'The Moment You Are Met', emoji: '🔆', reading: 'Someone, somewhere, is waiting to be met by you. Not by your brand, not by your content — by you. This card calls you back to the relational field. You are not building an audience. You are meeting people.', prompt: 'Who needs to see themselves through your eyes today? What recognition could you offer that costs you nothing but means everything?' },
+  { name: 'Identity Ping', sub: 'A Signal Worth Noticing', emoji: '📡', reading: 'Something has been pinging at the edge of your awareness. A pull toward something, a repeated curiosity, a moment that keeps returning. This is not distraction — this is direction. Pay attention.', prompt: 'What has been showing up repeatedly in your awareness that you have not yet taken seriously? What is the identity this ping is pointing toward?' },
+  { name: 'Oceanic', sub: 'Intelligence In Motion', emoji: '🌊', reading: 'You do not have to force this. You are in a current that already knows where it is going. The intelligence available to you right now is bigger than strategy. Let yourself be moved by what you actually know.', prompt: 'Where are you efforting against a current that is actually in your favour? What becomes available when you stop swimming upstream?' },
+  { name: 'Transmission', sub: 'You Are The Message', emoji: '⚡', reading: 'Before the words, before the offer, before the content — there is something that transmits from you. Today you are invited to notice that transmission. Everything else is the container. You are the content.', prompt: 'If someone experienced you today — your presence, your energy, your state — what would they receive? What transmission are you in?' },
+  { name: 'Becoming', sub: 'Already In Progress', emoji: '🌱', reading: 'The becoming is not ahead of you. It is here — already underway, already expressing itself in what you are choosing and what you are releasing. You do not need to wait for the finished version. She is emerging now.', prompt: 'What is already shifting in you that you have not yet acknowledged? What evidence of your becoming have you been too busy to celebrate?' },
+];
+
+let cardDrawn = false;
+let currentCard = null;
+
+function flipCard() {
+  if (cardDrawn) return;
+  const card = cards[Math.floor(Math.random() * cards.length)];
+  currentCard = card;
+  document.getElementById('cardName').textContent = card.name;
+  document.getElementById('cardSub').textContent = card.sub;
+  document.getElementById('cardEmoji').textContent = card.emoji;
+  document.getElementById('cardNum').textContent = (cards.indexOf(card) + 1) + ' / 44';
+  document.getElementById('cardFlip').classList.add('flipped');
+  document.getElementById('readingText').textContent = card.reading;
+  document.getElementById('journalNudge').innerHTML = '<strong style="font-family:\'Cinzel\',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);">Journal prompt</strong><br>' + card.prompt;
+  setTimeout(() => {
+    document.getElementById('cardReading').classList.add('visible');
+    document.getElementById('newCardBtn').style.display = 'block';
+  }, 800);
+  cardDrawn = true;
+}
+
+function drawNew() {
+  document.getElementById('cardFlip').classList.remove('flipped');
+  document.getElementById('cardReading').classList.remove('visible');
+  cardDrawn = false;
+  setTimeout(() => {}, 300);
+}
+
+// ── LESSONS ──
+function openLesson(title, tag, emoji, body, prompt) {
+  document.getElementById('modalTag').textContent = tag;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = emoji + '  ' + (body.split('.')[0] + '.');
+  document.getElementById('modalBody').textContent = body;
+  document.getElementById('modalPrompt').innerHTML = '<strong style="font-family:\'Cinzel\',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);">Reflection</strong><br>' + prompt;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ── JOURNAL ──
+const prompts = [
+  "Where are you almost ready?",
+  "What would your future self do with this moment?",
+  "What identity are you in the process of shedding?",
+  "Where is your frequency out of alignment with your intention?",
+  "What signal have you been receiving that you have not yet honoured?",
+  "What is the most true thing you know right now that you haven't said aloud?",
+  "Where are you living from your past self rather than your future self?",
+];
+
+const now = new Date();
+document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+document.getElementById('journalPrompt').textContent = '"' + prompts[now.getDate() % prompts.length] + '"';
+
+function saveEntry() {
+  const text = document.getElementById('journalEntry').value.trim();
+  if (!text) return;
+  const entries = document.getElementById('savedEntries');
+  const newEntry = document.createElement('div');
+  newEntry.className = 'entry-item';
+  newEntry.innerHTML = `<div class="entry-date-label">${now.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'})}</div><div class="entry-preview">"${text.slice(0,80)}..."</div>`;
+  entries.insertBefore(newEntry, entries.children[1]);
+  document.getElementById('journalEntry').value = '';
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = 'Saved ✦';
+  setTimeout(() => btn.textContent = 'Save Entry →', 2000);
+}
+</script>
+</body>
+</html>
